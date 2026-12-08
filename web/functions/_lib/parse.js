@@ -189,6 +189,9 @@ export async function parseQuestion(env, question, stops) {
     if (rules.intent === 'next' && rules.depart && rules.arrivee && stopsInText(question, stops).length >= 2) {
       p.intent = 'next'; p.depart = rules.depart; p.arrivee = rules.arrivee;
     }
+    // « arrêt Pointe » : le LLM complète le nom (« Pointe Au Sel ») et masque les autres arrêts qui correspondent ; garder les mots de l'utilisateur.
+    if (p.intent === 'stop' && rules.intent === 'stop' && rules.query && p.query && norm(p.query) !== norm(rules.query)
+      && norm(p.query).includes(norm(rules.query)) && !norm(question).includes(norm(p.query))) p.query = rules.query;
     // Le LLM a compris « trajet » mais oublié les arrêts que les règles ont trouvés dans le texte.
     if (p.intent === 'next') { p.depart = p.depart || rules.depart; p.arrivee = p.arrivee || rules.arrivee; }
     if (p.intent === 'next' && !p.depart && !p.arrivee && rules.intent !== 'unknown') return finish(rules, 'rules', 'llm_no_stops');
